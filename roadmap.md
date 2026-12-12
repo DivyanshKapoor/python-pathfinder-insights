@@ -6,3 +6,4 @@
 - [ ] Connect Adaption predictions and streaming — held until the user has a trained model and verified API details.
 
 - [x] Rename the tutor to Python Path.
+- [x] Read three concept mastery bars from browser storage, update +5/+2 after practice, and show timestamped recent activity; rule tests and browser flow passed.

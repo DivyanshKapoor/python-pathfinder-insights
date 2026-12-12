@@ -37,3 +37,18 @@ a { color: inherit; text-decoration: none; } button, input, textarea, select { f
 .form-error { color:var(--pink-ink); font-size:12px; line-height:1.8; margin:12px 0; }
 .demo-entry { margin-top:23px; }
 @media(max-width:760px){ .nav .brand {font-size:21px;letter-spacing:-1px;} .nav .brand-symbol {width:30px;height:30px;margin-right:7px;} .private-history {padding:20px;} .private-history .panel-heading {flex-wrap:wrap;} }
+
+/* Browser-saved learning progress */
+.explanation-card textarea.output-prediction { height:96px; font-family:'IBM Plex Mono',monospace; white-space:pre; }
+.explanation-card textarea.explanation-input { height:140px; }
+.practice-result { display:flex; align-items:center; gap:12px; padding:15px 17px; border-radius:8px; margin-bottom:24px; background:var(--mint); }
+.practice-result.attempted { background:var(--peach); }
+.practice-result>svg { color:var(--success); flex-shrink:0; }
+.practice-result.attempted>svg { color:var(--peach-ink); }
+.practice-result p { font-size:12px; }
+.activity-intro { margin-top:9px; }
+.activity-empty { padding:24px 0 8px; }
+.activity-empty p { font-size:12px; font-weight:550; margin-bottom:7px; }
+.activity-empty span { color:var(--muted-foreground); font-size:11px; line-height:1.8; }
+.activity-row small { text-align:right; line-height:1.5; max-width:76px; }
+@media(max-width:760px){ .activity-row {grid-template-columns:24px minmax(0,1fr) 68px;} .activity-row small {font-size:8px;} }
