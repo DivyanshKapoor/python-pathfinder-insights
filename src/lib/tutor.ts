@@ -38,3 +38,7 @@ export function getConcept(id?: string) { return concepts.find(c => c.id === id)
 export function getQuestion(id: ConceptId, index: number): Question { return questions[id][index % questions[id].length] ?? questions[id][0]!; }
 export function canSubmit(explanation: string): boolean { return explanation.trim().length >= 10; }
 export function meta(title: string, description: string) { return { meta: [{ title: `${title} · Python Path` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Python Path` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }
+export function buildPracticeRecord(userId: string, concept: ConceptId, index: number, explanation: string) {
+  if (!userId || !canSubmit(explanation)) throw new Error('Sign in and add an explanation before saving.');
+  return { user_id: userId, concept, question_index: index % questions[concept].length, explanation: explanation.trim() };
+}

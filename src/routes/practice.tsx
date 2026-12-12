@@ -5,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles, CheckCircle2, Lightbulb, RotateCcw, Terminal } from 'lucide-react';
 import { Page, Code, DemoNotice } from '@/components/site';
-import { concepts, getConcept, getQuestion, canSubmit, meta } from '@/lib/tutor';
+import { concepts, getConcept, getQuestion, canSubmit, buildPracticeRecord, meta } from '@/lib/tutor';
 export const Route = createFileRoute('/practice')({ validateSearch: (s: Record<string, unknown>): { concept?: string; student_id?: string } => ({ ...(typeof s['concept'] === 'string' ? { concept: s['concept'] } : {}), ...(typeof s['student_id'] === 'string' ? { student_id: s['student_id'] } : {}) }), head: () => meta('Practice Python', 'Explain short Python snippets in your own words and explore guided worked solutions.'), component: Practice });
 function Practice() {
  const { user } = useStudent();
@@ -13,7 +13,7 @@ function Practice() {
    const { data: { user: verified }, error: authError } = await supabase.auth.getUser();
    if (authError || !verified) throw new Error('Please sign in again to save.');
    if (!canSubmit(answer)) throw new Error('Add an explanation before saving.');
-   const { error } = await supabase.from('practice_sessions').insert({ user_id: verified.id, concept: concept.id, question_index: index % 2, explanation: answer.trim() });
+   const { error } = await supabase.from('practice_sessions').insert(buildPracticeRecord(verified.id, concept.id, index, answer));
    if (error) throw error;
  } });
  const search = Route.useSearch(); const navigate = Route.useNavigate(); const concept = getConcept(search.concept); const [index, setIndex] = useState(0); const [answer, setAnswer] = useState(''); const [status, setStatus] = useState<'idle'|'loading'|'done'>('idle'); const q = getQuestion(concept.id, index);
