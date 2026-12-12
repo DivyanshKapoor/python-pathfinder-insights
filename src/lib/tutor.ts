@@ -37,4 +37,4 @@ export const questions: Record<ConceptId, Question[]> = {
 export function getConcept(id?: string) { return concepts.find(c => c.id === id) ?? concepts[0]; }
 export function getQuestion(id: ConceptId, index: number): Question { return questions[id][index % questions[id].length] ?? questions[id][0]!; }
 export function canSubmit(explanation: string): boolean { return explanation.trim().length >= 10; }
-export function meta(title: string, description: string) { return { meta: [{ title: `${title} · Loopwise` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Loopwise` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }
+export function meta(title: string, description: string) { return { meta: [{ title: `${title} · Python Path` }, { name: 'description', content: description }, { property: 'og:title', content: `${title} · Python Path` }, { property: 'og:description', content: description }, { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' }] }; }

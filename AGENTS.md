@@ -34,3 +34,6 @@ use the editor.
 - Keep the demo explicitly labeled; never present sample mastery, confidence or worked solutions as live Adaption predictions.
 - Store real learning history in Lovable Cloud with owner-only access; a student ID in a URL is never authorization.
 - Use leaf route metadata and shared semantic palette tokens; shared site chrome lives in `src/components/site.tsx`.
+- Email sign-in uses confirmation links to the public auth page; the single root session subscriber updates account controls and directs confirmed sign-ins to the dashboard.
+- Public demos remain available without sign-in; private history reads and practice inserts use the generated browser client with owner-only RLS, not URL student IDs.
+- Keep practice history separate from sample mastery: a saved explanation is not evidence of correctness or model assessment.
