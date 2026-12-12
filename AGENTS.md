@@ -37,3 +37,4 @@ use the editor.
 - Email sign-in uses confirmation links to the public auth page; the single root session subscriber updates account controls and directs confirmed sign-ins to the dashboard.
 - Public demos remain available without sign-in; private history reads and practice inserts use the generated browser client with owner-only RLS, not URL student IDs.
 - Keep practice history separate from sample mastery: a saved explanation is not evidence of correctness or model assessment.
+- Keep the mock adaptation datasets and Recharts visuals in `src/components/adaptation-charts.tsx`, shared by the standalone page and dashboard tab, so both views stay consistent.

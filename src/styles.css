@@ -52,3 +52,27 @@ a { color: inherit; text-decoration: none; } button, input, textarea, select { f
 .activity-empty span { color:var(--muted-foreground); font-size:11px; line-height:1.8; }
 .activity-row small { text-align:right; line-height:1.5; max-width:76px; }
 @media(max-width:760px){ .activity-row {grid-template-columns:24px minmax(0,1fr) 68px;} .activity-row small {font-size:8px;} }
+
+/* Shared mock adaptation charts */
+.adaptation-charts { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:24px; }
+.adaptation-learning { grid-column:1 / -1; }
+.rechart-frame { height:310px; width:100%; min-width:0; }
+.rechart-comparison { height:365px; width:100%; min-width:0; }
+.rechart-heatmap { height:320px; min-width:470px; }
+.heatmap-scroll { overflow-x:auto; }
+.adaptation-charts .recharts-legend-wrapper { font-size:11px; }
+.adaptation-charts .recharts-default-tooltip { color:var(--foreground); }
+.adaptation-takeaway { margin-top:18px; background:var(--mint); border-radius:8px; padding:14px 17px; font-size:12px; line-height:1.8; color:var(--mint-ink); }
+.mastery-scale { display:flex; align-items:center; justify-content:flex-end; gap:9px; font-size:10px; color:var(--muted-foreground); margin-top:20px; }
+.mastery-scale i { height:10px; width:110px; border-radius:3px; background:linear-gradient(to right,var(--card),var(--success)); border:1px solid var(--border); }
+.heat-tooltip { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:12px; font-size:12px; line-height:1.8; color:var(--foreground); }
+.adaptation-data { grid-column:1 / -1; padding:20px 25px; font-size:12px; }
+.adaptation-data summary { cursor:pointer; font-weight:550; }
+.adaptation-table-scroll { overflow-x:auto; }
+.adaptation-data table { width:100%; border-collapse:collapse; text-align:left; margin-top:20px; }
+.adaptation-data caption { text-align:left; font-weight:600; padding-bottom:12px; }
+.adaptation-data th,.adaptation-data td { padding:10px; border-bottom:1px solid var(--border); }
+.adaptation-data td { color:var(--muted-foreground); }
+.adaptation-page .workspace-heading { margin-top:28px; }
+@media(max-width:1100px){ .adaptation-charts {grid-template-columns:minmax(0,1fr);} }
+@media(max-width:760px){ .adaptation-charts {gap:18px;} .adaptation-charts .chart-card {padding:20px 14px;} .adaptation-charts .panel-heading {flex-wrap:wrap;gap:8px;} .rechart-frame {height:285px;} .adaptation-data {padding:20px 14px;} }

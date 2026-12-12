@@ -1,9 +1,10 @@
-import { createFileRoute, Link } from '@tanstack/react-router';
+import { ClientOnly, createFileRoute, Link } from '@tanstack/react-router';
 import { ArrowRight, BookOpen, Target, Sparkles, TrendingUp, ArrowUpRight, Check, Clock3 } from 'lucide-react';
 import { Page, ConceptIcon, DemoNotice } from '@/components/site';
 import { useStudent } from '@/components/student-session';
 import { PracticeHistory } from '@/components/practice-history';
-import { concepts, getConcept, meta } from '@/lib/tutor';
+import { getConcept, meta } from '@/lib/tutor';
+import AdaptationCharts from '@/components/adaptation-charts';
 import { masteryConcepts, useLearningProgress, type PracticeActivity } from '@/lib/progress';
 
 export const Route = createFileRoute('/dashboard')({
@@ -50,7 +51,7 @@ function Dashboard() {
           <Link to="/dashboard" search={{ ...search, tab: 'adaptation' }} className={adaptation ? 'active' : ''}><Sparkles size={16} /> Adaptation insights <span className="sample-tag">SAMPLE</span></Link>
         </div>
 
-        {adaptation ? <Adaptation /> : (
+        {adaptation ? <><Link to="/adaptation" className="back-link">Open adaptation page <ArrowUpRight size={15} /></Link><ClientOnly fallback={<p className="subtle">Loading mock charts…</p>}><AdaptationCharts /></ClientOnly></> : (
           <>
             <div className="stats-grid">
               <div className="stat-card card">
@@ -128,45 +129,3 @@ function Dashboard() {
   );
 }
 
-function Adaptation() {
-  return (
-    <div className="adaptation-grid">
-      <section className="card chart-card">
-        <div className="panel-heading"><h2>A model that learns with you</h2><span className="sample-tag">SAMPLE DATA</span></div>
-        <p className="subtle">Misconception detection accuracy over practice sessions</p>
-        <div className="chart-legend"><span><i />Your model</span><span><i className="base-dot" />Base model</span></div>
-        <svg viewBox="0 0 620 240" className="learning-chart" role="img" aria-label="Sample learning curve: personalized model rises from 55 to 91 percent, base model stays near 65 percent">
-          {[0, 1, 2, 3].map(n => <g key={n}><line x1="45" x2="600" y1={25 + n * 55} y2={25 + n * 55} /><text x="5" y={30 + n * 55}>{100 - n * 20}%</text></g>)}
-          <path className="base-line" d="M45 128 L125 125 L205 130 L285 120 L365 123 L445 118 L525 116 L600 121" />
-          <path className="model-line" d="M45 151 L125 134 L205 114 L285 102 L365 78 L445 61 L525 48 L600 39" />
-          {[45, 125, 205, 285, 365, 445, 525, 600].map((x, i) => <text x={x - 5} y="224" key={x}>{i + 1}</text>)}
-        </svg>
-        <p className="chart-caption">Practice session</p>
-      </section>
-      <section className="card chart-card">
-        <div className="panel-heading"><h2>Your model vs. base model</h2></div>
-        <p className="subtle">Illustrative detection accuracy — not a live result</p>
-        <div className="comparison"><span>Your model <strong>91%</strong></span><div className="progress-track"><span style={{ width: '91%' }} /></div><span>Base model <strong>65%</strong></span><div className="progress-track base"><span style={{ width: '65%' }} /></div></div>
-        <div className="comparison-note"><TrendingUp size={20} /><p>Personalization is designed to recognize how you think, not just what you type.</p></div>
-      </section>
-      <section className="card chart-card">
-        <div className="panel-heading"><h2>Understanding, over time</h2><span className="sample-tag">SAMPLE HEATMAP</span></div>
-        <p className="subtle">Concept mastery across six example sessions</p>
-        <div className="heatmap">
-          {concepts.map((concept, i) => <div className="heatmap-row" key={concept.id}><span>{concept.name}</span>{[0, 1, 2, 3, 4, 5].map(j => <span key={j} className={`heat-cell level-${Math.min(4, Math.floor((j + 6 - i) / 3))}`} title={`Sample ${concept.name}, session ${j + 1}: ${Math.min(95, 10 + (j + 6 - i) * 8)}%`}>{Math.min(95, 10 + (j + 6 - i) * 8)}%</span>)}</div>)}
-          <div className="heatmap-row heat-labels"><span>Session</span>{[1, 2, 3, 4, 5, 6].map(i => <span key={i}>{i}</span>)}</div>
-        </div>
-      </section>
-      <section className="card chart-card">
-        <span className="concept-icon tone-peach"><Target size={22} /></span>
-        <h2>Your thinking patterns</h2>
-        <p className="subtle">Example misconception profile</p>
-        <div className="pattern-row"><span>Off-by-one errors</span><strong>73%</strong></div>
-        <div className="progress-track"><span style={{ width: '73%' }} /></div>
-        <div className="pattern-row"><span>Loop variable scope</span><strong>45%</strong></div>
-        <div className="progress-track"><span style={{ width: '45%' }} /></div>
-        <p className="pattern-note">These are sample patterns, not an assessment of you. Real insights will come from your connected Adaption model.</p>
-      </section>
-    </div>
-  );
-}
