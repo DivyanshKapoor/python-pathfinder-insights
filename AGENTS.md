@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Tutor architecture
+- Keep practice snippets and worked solutions in `src/lib/tutor.ts`, shared by routes and tests, to avoid divergent learning content.
+- Keep the demo explicitly labeled; never present sample mastery, confidence or worked solutions as live Adaption predictions.
+- Store real learning history in Lovable Cloud with owner-only access; a student ID in a URL is never authorization.
+- Use leaf route metadata and shared semantic palette tokens; shared site chrome lives in `src/components/site.tsx`.

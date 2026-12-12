@@ -1,23 +1,15 @@
-import { createFileRoute } from "@tanstack/react-router";
-
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
-export const Route = createFileRoute("/")({
-  component: Index,
-});
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
-}
+import { createFileRoute, Link } from '@tanstack/react-router';
+import { ArrowRight, Check, Sparkles, ArrowUpRight, MessageCircle, Fingerprint, TrendingUp, Terminal, Play, Zap, Heart } from 'lucide-react';
+import { Page, ConceptIcon, Code } from '@/components/site';
+import { concepts, meta } from '@/lib/tutor';
+export const Route = createFileRoute('/')({ head: () => meta('Make Python click', 'A personalized Python tutor for beginners. Understand loops and control flow, one aha moment at a time.'), component: Home });
+function Home() { return <Page>
+  <section className="container hero">
+    <div className="hero-copy"><div className="eyebrow"><span className="mini-star"><Sparkles size={14}/></span> NOT JUST CODE. UNDERSTANDING.</div><h1>Get out of the loop.<br/>Get into <span className="highlight">Python.<svg viewBox="0 0 300 15" aria-hidden="true"><path d="M3 9 Q140 -1 296 8 M18 13 Q158 7 274 13"/></svg></span></h1><p className="hero-description">Meet the Python tutor that learns how <em>you</em> learn.<br className="desktop-break"/> Untangle loops, clear up misconceptions, and turn<br className="desktop-break"/> “wait, what?” into “oh, I get it.”</p><div className="hero-buttons"><Link to="/auth" className="button">Start learning <ArrowRight size={18}/></Link><Link to="/practice" search={{ concept: 'for' }} className="text-button"><span className="play-icon"><Play size={12} fill="currentColor"/></span> Try a practice session</Link></div><div className="hero-perks"><span><Check size={14}/> Beginner-friendly</span><span><Check size={14}/> At your own pace</span><span><Check size={14}/> Built around you</span></div></div>
+    <div className="hero-visual"><span className="orbit orbit-one"/><span className="orbit orbit-two"/><span className="visual-spark">✳</span><div className="code-window"><div className="window-bar"><div className="window-dots"><i/><i/><i/></div><span><Terminal size={13}/> your_first_aha.py</span><span className="python-label">PYTHON</span></div><div className="code-body"><span className="code-comment"># A small loop. A big lightbulb moment.</span><Code code={'for i in range(1, 4):\n    print(i)\n\nprint("You’ve got this!")'}/></div><div className="terminal-output"><span className="output-label"><Terminal size={13}/> OUTPUT</span><code>1&nbsp;&nbsp; 2&nbsp;&nbsp; 3<br/><span>You’ve got this!</span></code></div></div><div className="insight-card"><span className="insight-icon"><Sparkles size={21}/></span><div><strong>That’s your next “aha!”</strong><p>range(1, 4) stops <b>before</b> 4. Not at 4.</p></div><span className="insight-check"><Check size={15}/></span></div><div className="adaptation-pill"><span><Fingerprint size={18}/></span> A tutor that adapts to <b>you</b><Zap size={13}/></div></div>
+  </section>
+  <section className="trust-strip"><div className="container"><span>A different way to learn</span><p><MessageCircle size={17}/> Explain, don’t memorize</p><i/><p><Fingerprint size={18}/> Feedback that fits you</p><i/><p><TrendingUp size={18}/> Progress you can see</p></div></section>
+  <section className="container concepts-section" id="concepts"><div className="section-heading"><div><div className="eyebrow">SMALL CONCEPTS. BIG BREAKTHROUGHS.</div><h2>Make the tricky stuff <span className="serif-word">click.</span></h2></div><p>Start with the building blocks.<br/>We’ll take it one concept at a time.</p></div><div className="concept-grid">{concepts.slice(0, 4).map((c, index) => <Link key={c.id} to="/practice" search={{ concept: c.id }} className={`concept-card tone-${c.tone}`}><div className="concept-top"><span className="concept-icon"><ConceptIcon icon={c.icon}/></span><span className="concept-number">0{index + 1}</span></div><span className="card-tag">{c.tag}</span><h3>{c.short}</h3><p>{c.description}</p><span className="concept-cta">Let’s explore <ArrowUpRight size={17}/></span></Link>)}</div></section>
+  <section className="container how-section" id="how-it-works"><div className="how-intro"><div className="eyebrow">LESS GUESSWORK. MORE GROWTH.</div><h2>A little practice.<br/>A smarter <span className="serif-word">you.</span></h2><p>No intimidating lessons. No endless videos.<br/>Just a conversation that moves you forward.</p><Link to="/auth" className="text-button">Find your first aha <ArrowRight size={17}/></Link></div><div className="steps"><div className="step"><span>01</span><div><h3>Read a little code</h3><p>A bite-sized Python snippet. One concept to focus on.</p></div><div className="step-icon tone-mint"><Terminal size={21}/></div></div><div className="step"><span>02</span><div><h3>Tell us what you think</h3><p>Explain it in your own words. There’s no perfect answer.</p></div><div className="step-icon tone-peach"><MessageCircle size={21}/></div></div><div className="step"><span>03</span><div><h3>Connect the dots</h3><p>Get clarity, spot patterns, and build real understanding.</p></div><div className="step-icon tone-lavender"><Sparkles size={21}/></div></div></div></section>
+  <section className="container closing-cta"><span className="cta-decoration">{'{ }'}</span><div><span className="eyebrow"><Heart size={14}/> YOU DON’T HAVE TO FIGURE IT OUT ALONE.</span><h2>Your next “aha!” is one loop away.</h2><p>Bring your curiosity. We’ll bring the clarity.</p></div><Link to="/auth" className="button">Let’s get started <ArrowRight size={18}/></Link></section>
+</Page>; }
