@@ -56,21 +56,58 @@ Python Pathfinder closes the gap by:
 
 ```
 src/
-├── routes/              # File-based routes (TanStack Start)
-│   ├── index.tsx        # Landing page
-│   ├── practice.tsx     # Practice flow with misconception detection
-│   ├── dashboard.tsx    # Mastery bars, activity, adaptation tab
-│   └── auth.tsx         # Supabase magic-link auth
+├── routes/                          # File-based routes (TanStack Start)
+│   ├── __root.tsx                   # Root layout, providers, global styles
+│   ├── index.tsx                    # Landing page
+│   ├── practice.tsx                 # Practice flow with misconception detection
+│   ├── dashboard.tsx                # Mastery bars, activity, adaptation tab
+│   ├── auth.tsx                     # Supabase magic-link auth
+│   ├── adaptation.tsx               # Dedicated adaptation visualization page
+│   └── api/adaption.ts              # Edge Function: Adaption API proxy
 ├── lib/
-│   ├── progress.ts      # Mastery tracking, activity log, answered questions
-│   ├── tutor.ts         # Practice questions, concepts, answer checking
-│   └── adaption.ts      # Adaption API types
+│   ├── progress.ts                  # Mastery tracking, activity log, answered questions
+│   ├── tutor.ts                     # Practice questions, concepts, answer checking
+│   ├── adaption.ts                  # Adaption API types (client)
+│   ├── adaption.server.ts           # Adaption API types (server)
+│   ├── utils.ts                     # Shared utilities (cn, etc.)
+│   ├── error-capture.ts             # Error boundary helpers
+│   ├── error-page.tsx               # Error page component
+│   └── lovable-error-reporting.ts   # Lovable integration
 ├── services/
-│   ├── adaptionApi.js   # Real Adaption call + mock fallback
-│   └── mockAdaption.js  # 60+ keyword rules for 15+ misconceptions
-├── components/          # Page, Code, DemoNotice, student-session provider
-├── test/                # Vitest specs (39 passing)
-└── styles.css           # Global design system (OKLCH tokens, components)
+│   ├── adaptionApi.js               # Real Adaption call + mock fallback (client)
+│   ├── adaptionApi.d.ts             # TypeScript declarations
+│   ├── mockAdaption.js              # 60+ keyword rules for 15+ misconceptions
+│   └── mockAdaption.d.ts            # TypeScript declarations
+├── components/
+│   ├── site.tsx                     # Page, Code, DemoNotice, layout primitives
+│   ├── student-session.tsx          # Student auth/session context provider
+│   ├── adaptation-charts.tsx        # Recharts: learning curve, heatmap, comparison
+│   ├── practice-history.tsx         # Private practice history display
+│   └── ui/                          # shadcn/ui primitives (40+ components)
+├── hooks/
+│   └── use-mobile.tsx               # Mobile breakpoint hook
+├── integrations/supabase/           # Supabase clients & auth helpers
+│   ├── client.ts                    # Browser client
+│   ├── client.server.ts             # Server client
+│   ├── auth-attacher.ts             # Attach auth to fetch
+│   ├── auth-middleware.ts           # Middleware for protected routes
+│   ├── cron-auth.ts                 # Cron job auth
+│   ├── previewAuthStorage.ts        # Preview auth storage
+│   └── types.ts                     # Generated DB types
+├── test/                            # Vitest specs (39 passing)
+│   ├── setup.ts                     # localStorage/sessionStorage mocks
+│   ├── progress.test.ts             # Mastery tracking tests
+│   ├── tutor.test.ts                # Tutor logic tests
+│   ├── adaption.test.ts             # Adaption type tests
+│   ├── adaption-api.test.ts         # Adaption API integration tests
+│   ├── mock-adaption.test.ts        # Mock Adaption keyword matcher tests
+│   └── app-routing.test.tsx         # Router integration tests
+├── routeTree.gen.ts                 # Auto-generated route tree (TanStack Router)
+├── router.tsx                       # Router configuration
+├── server.ts                        # Server entry (Nitro)
+├── start.ts                         # TanStack Start entry
+├── start-client.tsx                 # Client entry
+└── styles.css                       # Global design system (OKLCH tokens, components)
 ```
 
 ## Getting Started
