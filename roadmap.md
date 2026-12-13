@@ -11,5 +11,5 @@
 - [x] Verify keyword mock service and student ID handling — all 22 tests passed, including blocked storage and server-safe calls.
 - [ ] Extend mock keyword rules — waiting for additional phrases, labels and confidence values from the user.
 - [x] Add authenticated `/api/adaption`, securely collect key/model configuration, and verify validation and mock fallback (35 tests passed).
-- [ ] Verify a successful live Adaption prediction using the user-provided https://adaptionlabs.ai endpoint and saved model configuration.
+- [ ] Verify a successful live Adaption prediction — the user-provided https://adaptionlabs.ai URL rejects POST with 405; waiting for the full API path.
 - [x] Handle unavailable Adaption responses without triggering a misleading preview 502; signed-in practice remains usable and all 38 tests passed.
