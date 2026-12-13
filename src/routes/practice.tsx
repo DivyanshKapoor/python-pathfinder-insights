@@ -3,10 +3,11 @@ import { useMutation } from '@tanstack/react-query';
 import { useStudent } from '@/components/student-session';
 import { supabase } from '@/integrations/supabase/client';
 import { useState } from 'react';
-import { ArrowLeft, ArrowRight, Sparkles, CheckCircle2, Lightbulb, RotateCcw, Terminal } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Sparkles, CheckCircle2, Lightbulb, RotateCcw, Terminal, AlertTriangle, Target } from 'lucide-react';
 import { Page, Code, DemoNotice } from '@/components/site';
 import { concepts, getConcept, getQuestion, canSubmit, buildPracticeRecord, meta } from '@/lib/tutor';
 import { getMasteryConcept, isCorrectPrediction, PROGRESS_EVENT, recordPracticeProgress } from '@/lib/progress';
+import { mockAdaption } from '@/services/mockAdaption';
 
 export const Route = createFileRoute('/practice')({
   validateSearch: (s: Record<string, unknown>): { concept?: string; student_id?: string } => ({
@@ -28,6 +29,7 @@ function Practice() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [progressError, setProgressError] = useState(false);
+  const [adaptionResult, setAdaptionResult] = useState<ReturnType<typeof mockAdaption> | null>(null);
   const q = getQuestion(concept.id, index);
   const masteryConcept = getMasteryConcept(concept.id);
 
@@ -62,6 +64,9 @@ function Practice() {
     } catch {
       setProgressError(true);
     }
+    // Call mock Adaption API for misconception detection
+    const result = mockAdaption(answer);
+    setAdaptionResult(result);
     setCorrect(isCorrect);
     setStatus('done');
   }
@@ -166,10 +171,50 @@ function Practice() {
               </div>
               <div className="solution-output"><span className="output-label">EXPECTED OUTPUT</span><pre>{q.output}</pre></div>
             </div>
-            <div className="model-pending">
-              <Sparkles size={17} />
-              <p>Misconception detection and personalized vs. base-model confidence will appear when Adaption is connected. This check compares only your exact output prediction; it does not assess your explanation.</p>
-            </div>
+            {adaptionResult && adaptionResult.misconception ? (
+              <section className="adaption-feedback card" aria-live="polite">
+                <div className="adaption-header">
+                  <AlertTriangle size={20} className="tone-peach" />
+                  <div>
+                    <span className="eyebrow">MISCONCEPTION DETECTED</span>
+                    <h3>{adaptionResult.misconception.replace(/_/g, ' ')}</h3>
+                  </div>
+                </div>
+                <p className="subtle">{adaptionResult.adaptationSignal.message}</p>
+                <div className="confidence-comparison">
+                  <div className="confidence-bar">
+                    <div className="confidence-label"><Target size={14} /> Your model</div>
+                    <div className="bar-track" role="progressbar" aria-valuenow={adaptionResult.confidence} aria-valuemin={0} aria-valuemax={100}>
+                      <span style={{ width: `${adaptionResult.confidence}%` }} className="bar-fill success" />
+                    </div>
+                    <span className="confidence-value">{adaptionResult.confidence}%</span>
+                  </div>
+                  <div className="confidence-bar">
+                    <div className="confidence-label"><Target size={14} /> Base model</div>
+                    <div className="bar-track" role="progressbar" aria-valuenow={adaptionResult.baseModelConfidence} aria-valuemin={0} aria-valuemax={100}>
+                      <span style={{ width: `${adaptionResult.baseModelConfidence}%` }} className="bar-fill lavender" />
+                    </div>
+                    <span className="confidence-value">{adaptionResult.baseModelConfidence}%</span>
+                  </div>
+                </div>
+              </section>
+            ) : adaptionResult ? (
+              <section className="adaption-feedback card" aria-live="polite">
+                <div className="adaption-header">
+                  <CheckCircle2 size={20} className="tone-mint" />
+                  <div>
+                    <span className="eyebrow">NO MISCONCEPTION DETECTED</span>
+                    <h3>Your explanation aligns with expected understanding</h3>
+                  </div>
+                </div>
+                <p className="subtle">{adaptionResult.adaptationSignal.message}</p>
+              </section>
+            ) : (
+              <div className="model-pending">
+                <Sparkles size={17} />
+                <p>Misconception detection and personalized vs. base-model confidence will appear when Adaption is connected. This check compares only your exact output prediction; it does not assess your explanation.</p>
+              </div>
+            )}
             <div className="save-history">
               {user ? (
                 <button className="button small" disabled={save.isPending || save.isSuccess} onClick={() => save.mutate()}>
