@@ -137,7 +137,6 @@ Without these, the app runs fully in **mock mode** (localStorage + keyword match
 | Track | Status |
 |-------|--------|
 | **Adaption** ($2,250) | ✅ LoRA trained on gpt-oss-20b; mock simulates personalized adaptation |
-| **Prune** ($925) | ✅ Minimal demo, local-first, no external deps for core flow |
 | **ArgosX** ($394) | ✅ 15+ misconception taxonomy, observability via confidence gap |
 
 ## License
