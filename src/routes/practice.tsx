@@ -144,7 +144,18 @@ function Practice() {
               onChange={event => setPrediction(event.target.value)}
             />
             <div className="answer-helper"><span>Exact matches earn +5 mastery.</span><span>Attempts earn +2.</span></div>
-            <label htmlFor="explanation">Explain in your own words what this code does.</label>
+            <div className="prediction-header">
+              <label htmlFor="explanation">Explain in your own words what this code does.</label>
+              <button
+                type="button"
+                className="text-button small"
+                onClick={() => setAnswer('range(5) gives 5 numbers')}
+                disabled={status !== 'idle'}
+                aria-label="Fill in demo explanation for misconception detection"
+              >
+                Use demo explanation
+              </button>
+            </div>
             <textarea
               id="explanation"
               className="explanation-input"
