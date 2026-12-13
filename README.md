@@ -182,4 +182,4 @@ MIT — Free to use, modify, and distribute.
 
 ---
 
-**Built with ❤️ for HackOdisha 6.0** by [Divyansh Kapoor](https://github.com/DivyanshKapoor)
+**Built for HackOdisha 6.0** by [Divyansh Kapoor](https://github.com/DivyanshKapoor)
