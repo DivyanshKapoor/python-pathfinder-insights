@@ -46,14 +46,14 @@ describe('Secure Adaption Responses endpoint', () => {
     expect(await response.json()).toMatchObject({ available: false });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
-  it('calls only the documented Responses endpoint with server model and key', async () => {
+  it('posts the user prompt to the configured Adaption URL with the server model and key', async () => {
     const fetcher = mockFetch();
     const response = await handleAdaption(request(), env, fetcher);
     expect(response.status).toBe(200);
-    expect(fetcher.mock.calls[1]?.[0]).toBe('https://api.prod.adaptionlabs.ai/api/v1/responses');
+    expect(fetcher.mock.calls[1]?.[0]).toBe('https://adaptionlabs.ai');
     const options = fetcher.mock.calls[1]?.[1];
     expect(options?.headers).toMatchObject({ Authorization: 'Bearer test-provider-key' });
-    expect(JSON.parse(String(options?.body))).toMatchObject({ model: 'test-model', stream: false, store: false, tools: [] });
+    expect(JSON.parse(String(options?.body))).toEqual({ model: 'test-model', input: 'The stop value is included.' });
     expect(await response.json()).toMatchObject({ misconception: 'off_by_one_end', confidence: 81, baseModelConfidence: null, adaptationSignal: { source: 'adaption', studentId: null } });
     expect(response.headers.get('Cache-Control')).toBe('no-store');
   });
@@ -64,11 +64,21 @@ describe('Secure Adaption Responses endpoint', () => {
     ] });
     expect((await handleAdaption(request(), env, fetcher)).status).toBe(200);
   });
+  it('returns a plain-text model response without inventing a misconception or confidence', async () => {
+    const fetcher = mockFetch({ response: 'A for loop iterates once for each item in the sequence.' });
+    const response = await handleAdaption(request(), env, fetcher);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      misconception: null,
+      confidence: 0,
+      adaptationSignal: { source: 'adaption', studentId: null, message: 'A for loop iterates once for each item in the sequence.' },
+      baseModelConfidence: null,
+    });
+  });
   it.each([
     { status: 'incomplete', output_text: JSON.stringify(prediction) },
-    { status: 'completed', output_text: 'not JSON' },
     { status: 'completed', output_text: JSON.stringify({ ...prediction, confidence: 200 }) },
-  ])('rejects incomplete or invalid model output', async output => {
+  ])('rejects incomplete or invalid structured model output', async output => {
     const response = await handleAdaption(request(), env, mockFetch(output));
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ available: false });

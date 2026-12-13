@@ -206,7 +206,7 @@ function Practice() {
                   <CheckCircle2 size={20} className="tone-mint" />
                   <div>
                     <span className="eyebrow">{adaptionResult.adaptationSignal.source === 'mock' ? 'MOCK DEMO' : 'ADAPTION FEEDBACK'}</span>
-                    <h3>{adaptionResult.adaptationSignal.source === 'mock' ? 'No mock keyword matched' : 'No misconception identified by the model'}</h3>
+                    <h3>{adaptionResult.adaptationSignal.source === 'mock' ? 'No mock keyword matched' : 'Your model’s response'}</h3>
                   </div>
                 </div>
                 <p className="subtle">{adaptionResult.adaptationSignal.message}</p>
