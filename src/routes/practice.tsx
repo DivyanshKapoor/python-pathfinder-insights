@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Sparkles, CheckCircle2, Lightbulb, RotateCcw, Te
 import { Page, Code, DemoNotice } from '@/components/site';
 import { concepts, getConcept, getQuestion, canSubmit, buildPracticeRecord, meta } from '@/lib/tutor';
 import { getMasteryConcept, isCorrectPrediction, PROGRESS_EVENT, recordPracticeProgress } from '@/lib/progress';
-import { mockAdaption } from '@/services/mockAdaption';
+import { adaptionApi } from '@/services/adaptionApi';
 
 export const Route = createFileRoute('/practice')({
   validateSearch: (s: Record<string, unknown>): { concept?: string; student_id?: string } => ({
@@ -64,8 +64,8 @@ function Practice() {
     } catch {
       setProgressError(true);
     }
-    // Call mock Adaption API for misconception detection
-    const result = mockAdaption(answer);
+    // Call real Adaption API for misconception detection (falls back to mock on error)
+    const result = await adaptionApi(answer, concept.id);
     setAdaptionResult(result);
     setCorrect(isCorrect);
     setStatus('done');
