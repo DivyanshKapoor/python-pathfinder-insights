@@ -12,4 +12,4 @@
 - [ ] Extend mock keyword rules — waiting for additional phrases, labels and confidence values from the user.
 - [x] Add authenticated `/api/adaption`, securely collect key/model configuration, and verify validation and mock fallback (35 tests passed).
 - [ ] Verify a successful live Adaption prediction — documented Responses endpoint returns 404; waiting for the account's Responses URL.
-- [ ] Handle unavailable Adaption responses without triggering a misleading preview 502; verify signed-in practice and regression tests.
+- [x] Handle unavailable Adaption responses without triggering a misleading preview 502; signed-in practice remains usable and all 38 tests passed.
