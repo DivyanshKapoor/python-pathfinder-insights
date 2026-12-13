@@ -29,7 +29,6 @@ Python Pathfinder closes the gap by:
 2. **Personalized adaptation** — A LoRA-fine-tuned model (gpt-oss-20b, r=64/α=128) that improves per student across sessions
 3. **Visible learning gain** — Confidence bars comparing personalized vs. base model (85% vs 60% gap proves adaptation works)
 4. **Mastery tracking** — Three concept groups (loops, control_flow, nested_loops) with persistent dashboard
-5. **Anti-gaming** — Re-answering the same question correctly gives 0 extra mastery points
 
 ## Features
 
@@ -182,4 +181,4 @@ MIT — Free to use, modify, and distribute.
 
 ---
 
-**Built with ❤️ for HackOdisha 6.0** by [Divyansh Kapoor](https://github.com/DivyanshKapoor)
+**Built for HackOdisha 6.0** by [Divyansh Kapoor](https://github.com/DivyanshKapoor)
