@@ -76,7 +76,10 @@ export async function handleAdaption(request: Request, env: Environment, fetcher
       }),
       signal: AbortSignal.timeout(30_000),
     });
-    if (!upstream.ok) return reply({ error: 'Adaption could not complete this request.' }, 502);
+    if (!upstream.ok) {
+      console.warn('[Adaption] Responses request rejected with status', upstream.status);
+      return reply({ error: 'Adaption could not complete this request.' }, 502);
+    }
     const response = responseSchema.parse(await upstream.json());
     const text = response.output_text || (response.output ?? [])
       .filter(item => item.type === 'message')
@@ -90,5 +93,8 @@ export async function handleAdaption(request: Request, env: Environment, fetcher
       adaptationSignal: { source: 'adaption', studentId: null, message: prediction.reasoning },
       baseModelConfidence: null,
     });
-  } catch { return reply({ error: 'Adaption is unavailable or returned an invalid response. Please try again.' }, 502); }
+  } catch (error) {
+    console.warn('[Adaption] Responses request failed:', error instanceof z.ZodError ? 'invalid model response' : error instanceof SyntaxError ? 'invalid model JSON' : 'network or timeout');
+    return reply({ error: 'Adaption is unavailable or returned an invalid response. Please try again.' }, 502);
+  }
 }
