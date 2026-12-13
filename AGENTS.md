@@ -40,3 +40,4 @@ use the editor.
 - Keep the mock adaptation datasets and Recharts visuals in `src/components/adaptation-charts.tsx`, shared by the standalone page and dashboard tab, so both views stay consistent.
 - Keep the keyword-only demo in `src/services/mockAdaption.js` with a sibling declaration for TypeScript consumers; browser `student_id` is a mock identifier, never authorization, and service calls belong in effects or event handlers.
 - Call Adaption Responses only through the authenticated `/api/adaption` server route with server-held secrets; never expose provider keys in VITE variables, invent base-model scores, or label a mock fallback as a live prediction.
+- Represent recoverable Adaption provider failures as `{ available: false, error }` handled outcomes so practice can show a labeled fallback without being mistaken for a preview server failure; keep authentication and validation failures as HTTP errors.

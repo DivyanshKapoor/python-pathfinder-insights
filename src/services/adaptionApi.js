@@ -15,7 +15,10 @@ export async function adaptionApi(explanation, concept = 'loops') {
         body: JSON.stringify({ explanation, concept }),
         signal: AbortSignal.timeout(45_000),
       });
-      if (response.ok) return await response.json();
+      if (response.ok) {
+        const result = await response.json();
+        if (result.available !== false && result.adaptationSignal?.source === 'adaption') return result;
+      }
       reason = 'Live Adaption feedback is unavailable. This is a mock keyword demo.';
     }
   } catch {

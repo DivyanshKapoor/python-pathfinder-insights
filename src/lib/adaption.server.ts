@@ -21,6 +21,11 @@ function reply(body: unknown, status = 200) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
+// A provider failure is a handled outcome, not a failed preview request.
+function unavailable(error: string) {
+  return reply({ available: false, error });
+}
+
 async function readInput(request: Request) {
   if (!request.body) throw new Error('Missing body');
   const reader = request.body.getReader();
@@ -59,7 +64,7 @@ export async function handleAdaption(request: Request, env: Environment, fetcher
   let input: z.infer<typeof adaptionInput>;
   try { input = await readInput(request); }
   catch { return reply({ error: 'Provide a valid concept and an explanation of 10–5000 characters.' }, 400); }
-  if (!env.ADAPTION_API_KEY?.trim() || !env.ADAPTION_MODEL_ID?.trim()) return reply({ error: 'Adaption is not configured yet.' }, 503);
+  if (!env.ADAPTION_API_KEY?.trim() || !env.ADAPTION_MODEL_ID?.trim()) return unavailable('Adaption is not configured yet.');
 
   try {
     const upstream = await fetcher('https://api.prod.adaptionlabs.ai/api/v1/responses', {
@@ -78,7 +83,7 @@ export async function handleAdaption(request: Request, env: Environment, fetcher
     });
     if (!upstream.ok) {
       console.warn('[Adaption] Responses request rejected with status', upstream.status);
-      return reply({ error: 'Adaption could not complete this request.' }, 502);
+      return unavailable('Adaption could not complete this request.');
     }
     const response = responseSchema.parse(await upstream.json());
     const text = response.output_text || (response.output ?? [])
@@ -95,6 +100,6 @@ export async function handleAdaption(request: Request, env: Environment, fetcher
     });
   } catch (error) {
     console.warn('[Adaption] Responses request failed:', error instanceof z.ZodError ? 'invalid model response' : error instanceof SyntaxError ? 'invalid model JSON' : 'network or timeout');
-    return reply({ error: 'Adaption is unavailable or returned an invalid response. Please try again.' }, 502);
+    return unavailable('Adaption is unavailable or returned an invalid response. Please try again.');
   }
 }

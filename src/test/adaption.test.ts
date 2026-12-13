@@ -41,7 +41,9 @@ describe('Secure Adaption Responses endpoint', () => {
   });
   it('reports missing configuration without calling the provider', async () => {
     const fetcher = mockFetch();
-    expect((await handleAdaption(request(), { ...env, ADAPTION_API_KEY: undefined }, fetcher)).status).toBe(503);
+    const response = await handleAdaption(request(), { ...env, ADAPTION_API_KEY: undefined }, fetcher);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ available: false });
     expect(fetcher).toHaveBeenCalledTimes(1);
   });
   it('calls only the documented Responses endpoint with server model and key', async () => {
@@ -67,16 +69,28 @@ describe('Secure Adaption Responses endpoint', () => {
     { status: 'completed', output_text: 'not JSON' },
     { status: 'completed', output_text: JSON.stringify({ ...prediction, confidence: 200 }) },
   ])('rejects incomplete or invalid model output', async output => {
-    expect((await handleAdaption(request(), env, mockFetch(output))).status).toBe(502);
+    const response = await handleAdaption(request(), env, mockFetch(output));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ available: false });
   });
   it('hides provider error bodies and secrets', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(user)).mockResolvedValueOnce(new Response('private provider details', { status: 403 }));
     const response = await handleAdaption(request(), env, fetcher);
-    expect(response.status).toBe(502);
+    expect(response.status).toBe(200);
     expect(await response.text()).not.toContain('private provider details');
   });
   it('handles provider timeouts without leaking internals', async () => {
     const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(user)).mockRejectedValueOnce(new Error('internal timeout'));
-    expect((await handleAdaption(request(), env, fetcher)).status).toBe(502);
+    const response = await handleAdaption(request(), env, fetcher);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({ available: false });
+  });
+  it('handles an upstream 404 as unavailable, not a dev-server 502', async () => {
+    const fetcher = vi.fn<typeof fetch>().mockResolvedValueOnce(Response.json(user)).mockResolvedValueOnce(new Response('Not found', { status: 404 }));
+    const response = await handleAdaption(request(), env, fetcher);
+    expect(response.status).toBe(200);
+    const body = await response.json();
+    expect(body).toEqual({ available: false, error: 'Adaption could not complete this request.' });
+    expect(body).not.toHaveProperty('confidence');
   });
 });
