@@ -14,6 +14,7 @@ import { Route as AdaptationRouteImport } from './routes/adaptation'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as PracticeRouteImport } from './routes/practice'
+import { Route as ApiAdaptionRouteImport } from './routes/api/adaption'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const PracticeRoute = PracticeRouteImport.update({
   path: '/practice',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdaptionRoute = ApiAdaptionRouteImport.update({
+  id: '/api/adaption',
+  path: '/api/adaption',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/practice': typeof PracticeRoute
+  '/api/adaption': typeof ApiAdaptionRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/practice': typeof PracticeRoute
+  '/api/adaption': typeof ApiAdaptionRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,13 +70,23 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/dashboard': typeof DashboardRoute
   '/practice': typeof PracticeRoute
+  '/api/adaption': typeof ApiAdaptionRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/adaptation' | '/auth' | '/dashboard' | '/practice'
+  fullPaths:
+    '/' | '/adaptation' | '/auth' | '/dashboard' | '/practice' | '/api/adaption'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/adaptation' | '/auth' | '/dashboard' | '/practice'
-  id: '__root__' | '/' | '/adaptation' | '/auth' | '/dashboard' | '/practice'
+  to:
+    '/' | '/adaptation' | '/auth' | '/dashboard' | '/practice' | '/api/adaption'
+  id:
+    | '__root__'
+    | '/'
+    | '/adaptation'
+    | '/auth'
+    | '/dashboard'
+    | '/practice'
+    | '/api/adaption'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -77,6 +95,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   DashboardRoute: typeof DashboardRoute
   PracticeRoute: typeof PracticeRoute
+  ApiAdaptionRoute: typeof ApiAdaptionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -116,6 +135,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/adaption': {
+      id: '/api/adaption'
+      path: '/api/adaption'
+      fullPath: '/api/adaption'
+      preLoaderRoute: typeof ApiAdaptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -125,6 +151,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   DashboardRoute: DashboardRoute,
   PracticeRoute: PracticeRoute,
+  ApiAdaptionRoute: ApiAdaptionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

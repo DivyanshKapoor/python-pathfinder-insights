@@ -8,6 +8,7 @@ import { Page, Code, DemoNotice } from '@/components/site';
 import { concepts, getConcept, getQuestion, canSubmit, buildPracticeRecord, meta } from '@/lib/tutor';
 import { getMasteryConcept, isCorrectPrediction, PROGRESS_EVENT, recordPracticeProgress } from '@/lib/progress';
 import { adaptionApi } from '@/services/adaptionApi';
+import type { AdaptionResult } from '@/lib/adaption';
 
 export const Route = createFileRoute('/practice')({
   validateSearch: (s: Record<string, unknown>): { concept?: string; student_id?: string } => ({
@@ -29,7 +30,7 @@ function Practice() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [progressError, setProgressError] = useState(false);
-  const [adaptionResult, setAdaptionResult] = useState<ReturnType<typeof mockAdaption> | null>(null);
+  const [adaptionResult, setAdaptionResult] = useState<AdaptionResult | null>(null);
   const q = getQuestion(concept.id, index);
   const masteryConcept = getMasteryConcept(concept.id);
 
@@ -50,6 +51,7 @@ function Practice() {
     setStatus('idle');
     setCorrect(null);
     setProgressError(false);
+    setAdaptionResult(null);
   }
 
   async function submit() {
@@ -176,26 +178,26 @@ function Practice() {
                 <div className="adaption-header">
                   <AlertTriangle size={20} className="tone-peach" />
                   <div>
-                    <span className="eyebrow">MISCONCEPTION DETECTED</span>
+                    <span className="eyebrow">{adaptionResult.adaptationSignal.source === 'mock' ? 'MOCK KEYWORD MATCH' : 'ADAPTION FEEDBACK'}</span>
                     <h3>{adaptionResult.misconception.replace(/_/g, ' ')}</h3>
                   </div>
                 </div>
                 <p className="subtle">{adaptionResult.adaptationSignal.message}</p>
                 <div className="confidence-comparison">
                   <div className="confidence-bar">
-                    <div className="confidence-label"><Target size={14} /> Your model</div>
+                    <div className="confidence-label"><Target size={14} /> {adaptionResult.adaptationSignal.source === 'mock' ? 'Mock confidence' : 'Model-estimated confidence'}</div>
                     <div className="bar-track" role="progressbar" aria-valuenow={adaptionResult.confidence} aria-valuemin={0} aria-valuemax={100}>
                       <span style={{ width: `${adaptionResult.confidence}%` }} className="bar-fill success" />
                     </div>
                     <span className="confidence-value">{adaptionResult.confidence}%</span>
                   </div>
-                  <div className="confidence-bar">
+                  {adaptionResult.baseModelConfidence !== null && <div className="confidence-bar">
                     <div className="confidence-label"><Target size={14} /> Base model</div>
                     <div className="bar-track" role="progressbar" aria-valuenow={adaptionResult.baseModelConfidence} aria-valuemin={0} aria-valuemax={100}>
                       <span style={{ width: `${adaptionResult.baseModelConfidence}%` }} className="bar-fill lavender" />
                     </div>
                     <span className="confidence-value">{adaptionResult.baseModelConfidence}%</span>
-                  </div>
+                  </div>}
                 </div>
               </section>
             ) : adaptionResult ? (
@@ -203,8 +205,8 @@ function Practice() {
                 <div className="adaption-header">
                   <CheckCircle2 size={20} className="tone-mint" />
                   <div>
-                    <span className="eyebrow">NO MISCONCEPTION DETECTED</span>
-                    <h3>Your explanation aligns with expected understanding</h3>
+                    <span className="eyebrow">{adaptionResult.adaptationSignal.source === 'mock' ? 'MOCK DEMO' : 'ADAPTION FEEDBACK'}</span>
+                    <h3>{adaptionResult.adaptationSignal.source === 'mock' ? 'No mock keyword matched' : 'No misconception identified by the model'}</h3>
                   </div>
                 </div>
                 <p className="subtle">{adaptionResult.adaptationSignal.message}</p>

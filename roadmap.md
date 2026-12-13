@@ -10,3 +10,4 @@
 - [x] Add /adaptation with three Recharts mock charts over five sessions; desktop/mobile, navigation, reload and dark-mode checks passed.
 - [x] Verify keyword mock service and student ID handling — all 22 tests passed, including blocked storage and server-safe calls.
 - [ ] Extend mock keyword rules — waiting for additional phrases, labels and confidence values from the user.
+- [ ] Add secure Adaption Responses endpoint, collect configuration, and verify its practice caller.
