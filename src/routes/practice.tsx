@@ -123,7 +123,18 @@ function Practice() {
           <div className="explanation-card card">
             <span className="eyebrow">YOUR TURN</span>
             <h2>What do you think happens?</h2>
-            <label htmlFor="prediction">Predict the exact output. Put each printed line on a new line.</label>
+            <div className="prediction-header">
+              <label htmlFor="prediction">Predict the exact output. Put each printed line on a new line.</label>
+              <button
+                type="button"
+                className="text-button small"
+                onClick={() => setPrediction(q.output)}
+                disabled={status !== 'idle'}
+                aria-label="Fill in expected output for demo"
+              >
+                Use expected output
+              </button>
+            </div>
             <textarea
               id="prediction"
               className="output-prediction"
