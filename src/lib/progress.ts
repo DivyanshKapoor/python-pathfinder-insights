@@ -19,6 +19,7 @@ export type PracticeActivity = {
 };
 
 export const RECENT_ACTIVITY_KEY = 'python_path_recent_activity';
+export const ANSWERED_QUESTIONS_KEY = 'python_path_answered_questions';
 export const PROGRESS_EVENT = 'python-path-progress';
 const MAX_ACTIVITIES = 20;
 
@@ -72,16 +73,72 @@ export function readRecentActivity(storage: Pick<Storage, 'getItem'>): PracticeA
   }
 }
 
+export function readAnsweredQuestions(storage: Pick<Storage, 'getItem'>): Record<ConceptId, number[]> {
+  try {
+    const parsed: unknown = JSON.parse(storage.getItem(ANSWERED_QUESTIONS_KEY) ?? '{}');
+    if (!parsed || typeof parsed !== 'object') return {};
+    const result: Record<ConceptId, number[]> = {};
+    for (const [concept, indices] of Object.entries(parsed)) {
+      if (concept in conceptGroups && Array.isArray(indices)) {
+        result[concept as ConceptId] = indices.filter(i => Number.isInteger(i));
+      }
+    }
+    return result;
+  } catch {
+    return {};
+  }
+}
+
+export function writeAnsweredQuestions(storage: Pick<Storage, 'setItem'>, data: Record<ConceptId, number[]>): void {
+  storage.setItem(ANSWERED_QUESTIONS_KEY, JSON.stringify(data));
+}
+
+export function hasAnsweredQuestion(storage: Pick<Storage, 'getItem'>, concept: ConceptId, index: number): boolean {
+  const answered = readAnsweredQuestions(storage);
+  return answered[concept]?.includes(index) ?? false;
+}
+
+export function markQuestionAnswered(storage: Pick<Storage, 'getItem' | 'setItem'>, concept: ConceptId, index: number): void {
+  const answered = readAnsweredQuestions(storage);
+  if (!answered[concept]) answered[concept] = [];
+  if (!answered[concept].includes(index)) {
+    answered[concept].push(index);
+    writeAnsweredQuestions(storage, answered);
+  }
+}
+
 export function recordPracticeProgress(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
   concept: ConceptId,
   correct: boolean,
+  questionIndex: number,
   now = new Date(),
-): { masteryConcept: MasteryConceptId; mastery: number; gained: number } {
+): { masteryConcept: MasteryConceptId; mastery: number; gained: number; alreadyAnswered: boolean } {
   const masteryConcept = getMasteryConcept(concept);
+  const alreadyAnswered = hasAnsweredQuestion(storage, concept, questionIndex);
+
+  // If already answered correctly, don't give points again
+  if (alreadyAnswered && correct) {
+    const currentMastery = readMastery(storage, masteryConcept);
+    const activity: PracticeActivity = {
+      concept,
+      masteryConcept,
+      correct,
+      gained: 0,
+      timestamp: now.toISOString(),
+    };
+    storage.setItem(RECENT_ACTIVITY_KEY, JSON.stringify([activity, ...readRecentActivity(storage)].slice(0, MAX_ACTIVITIES)));
+    return { masteryConcept, mastery: currentMastery, gained: 0, alreadyAnswered: true };
+  }
+
   const gained = correct ? 5 : 2;
   const mastery = Math.min(100, readMastery(storage, masteryConcept) + gained);
   storage.setItem(`mastery_${masteryConcept}`, String(mastery));
+
+  // Mark question as answered if correct
+  if (correct) {
+    markQuestionAnswered(storage, concept, questionIndex);
+  }
 
   const activity: PracticeActivity = {
     concept,
@@ -91,7 +148,7 @@ export function recordPracticeProgress(
     timestamp: now.toISOString(),
   };
   storage.setItem(RECENT_ACTIVITY_KEY, JSON.stringify([activity, ...readRecentActivity(storage)].slice(0, MAX_ACTIVITIES)));
-  return { masteryConcept, mastery, gained };
+  return { masteryConcept, mastery, gained, alreadyAnswered: false };
 }
 
 export function useLearningProgress() {

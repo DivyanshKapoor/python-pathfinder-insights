@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { ArrowLeft, ArrowRight, Sparkles, CheckCircle2, Lightbulb, RotateCcw, Terminal, AlertTriangle, Target } from 'lucide-react';
 import { Page, Code, DemoNotice } from '@/components/site';
 import { concepts, getConcept, getQuestion, canSubmit, buildPracticeRecord, meta } from '@/lib/tutor';
-import { getMasteryConcept, isCorrectPrediction, PROGRESS_EVENT, recordPracticeProgress } from '@/lib/progress';
+import { getMasteryConcept, isCorrectPrediction, PROGRESS_EVENT, recordPracticeProgress, hasAnsweredQuestion } from '@/lib/progress';
 import { adaptionApi } from '@/services/adaptionApi';
 
 export const Route = createFileRoute('/practice')({
@@ -29,6 +29,7 @@ function Practice() {
   const [status, setStatus] = useState<'idle' | 'loading' | 'done'>('idle');
   const [correct, setCorrect] = useState<boolean | null>(null);
   const [progressError, setProgressError] = useState(false);
+  const [alreadyAnswered, setAlreadyAnswered] = useState(false);
   const [adaptionResult, setAdaptionResult] = useState<ReturnType<typeof mockAdaption> | null>(null);
   const q = getQuestion(concept.id, index);
   const masteryConcept = getMasteryConcept(concept.id);
@@ -50,17 +51,20 @@ function Practice() {
     setStatus('idle');
     setCorrect(null);
     setProgressError(false);
+    setAlreadyAnswered(false);
   }
 
   async function submit() {
     if (!canSubmit(answer) || !prediction.trim()) return;
     const isCorrect = isCorrectPrediction(prediction, q.output);
+    const wasAlreadyAnswered = hasAnsweredQuestion(localStorage, concept.id, index);
     setStatus('loading');
     await new Promise(resolve => setTimeout(resolve, 600));
     try {
-      recordPracticeProgress(localStorage, concept.id, isCorrect);
+      const progressResult = recordPracticeProgress(localStorage, concept.id, isCorrect, index);
       window.dispatchEvent(new Event(PROGRESS_EVENT));
       setProgressError(false);
+      setAlreadyAnswered(progressResult.alreadyAnswered);
     } catch {
       setProgressError(true);
     }
@@ -162,6 +166,11 @@ function Practice() {
                 {' '}Your {masteryConcept.replace('_', ' ')} progress is saved in this browser.
               </p>
             </div>
+            {alreadyAnswered && correct && (
+              <p className="already-answered-notice" role="status">
+                <Lightbulb size={16} /> You already mastered this question — no additional mastery gained. Try the next one!
+              </p>
+            )}
             {progressError && <p role="alert" className="form-error">Your progress couldn’t be saved in this browser. Check your browser storage settings and try again.</p>}
             <div className="feedback-grid">
               <div>

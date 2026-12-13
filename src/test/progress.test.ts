@@ -22,21 +22,21 @@ describe('Browser learning progress', () => {
   });
 
   it('adds exactly 5 mastery for a correct submission', () => {
-    const result = recordPracticeProgress(localStorage, 'for', true);
-    expect(result).toEqual({ masteryConcept: 'loops', mastery: 5, gained: 5 });
+    const result = recordPracticeProgress(localStorage, 'for', true, 0);
+    expect(result).toEqual({ masteryConcept: 'loops', mastery: 5, gained: 5, alreadyAnswered: false });
     expect(localStorage.getItem('mastery_loops')).toBe('5');
   });
 
   it('adds exactly 2 mastery for an attempted submission', () => {
-    const result = recordPracticeProgress(localStorage, 'break', false);
-    expect(result).toEqual({ masteryConcept: 'control_flow', mastery: 2, gained: 2 });
+    const result = recordPracticeProgress(localStorage, 'break', false, 0);
+    expect(result).toEqual({ masteryConcept: 'control_flow', mastery: 2, gained: 2, alreadyAnswered: false });
     expect(localStorage.getItem('mastery_control_flow')).toBe('2');
   });
 
   it('never increases mastery beyond 100', () => {
     localStorage.setItem('mastery_nested_loops', '99');
-    expect(recordPracticeProgress(localStorage, 'nested', true).mastery).toBe(100);
-    expect(recordPracticeProgress(localStorage, 'nested', false).mastery).toBe(100);
+    expect(recordPracticeProgress(localStorage, 'nested', true, 0).mastery).toBe(100);
+    expect(recordPracticeProgress(localStorage, 'nested', false, 0).mastery).toBe(100);
   });
 
   it('maps all six practice topics into the three dashboard mastery groups', () => {
@@ -53,11 +53,24 @@ describe('Browser learning progress', () => {
   });
 
   it('stores newest activity first with an ISO timestamp and the mastery gained', () => {
-    recordPracticeProgress(localStorage, 'for', true, new Date('2026-12-12T17:00:00.000Z'));
-    recordPracticeProgress(localStorage, 'nested', false, new Date('2026-12-12T17:13:00.000Z'));
+    recordPracticeProgress(localStorage, 'for', true, 0, new Date('2026-12-12T17:00:00.000Z'));
+    recordPracticeProgress(localStorage, 'nested', false, 0, new Date('2026-12-12T17:13:00.000Z'));
     const activity = readRecentActivity(localStorage);
     expect(activity).toHaveLength(2);
     expect(activity[0]).toEqual({ concept: 'nested', masteryConcept: 'nested_loops', correct: false, gained: 2, timestamp: '2026-12-12T17:13:00.000Z' });
     expect(activity[1]?.timestamp).toBe('2026-12-12T17:00:00.000Z');
+  });
+
+  it('does not give mastery for a question already answered correctly', () => {
+    // First correct answer
+    const first = recordPracticeProgress(localStorage, 'for', true, 0);
+    expect(first.gained).toBe(5);
+    expect(first.mastery).toBe(5);
+
+    // Second correct answer on same question
+    const second = recordPracticeProgress(localStorage, 'for', true, 0);
+    expect(second.gained).toBe(0);
+    expect(second.mastery).toBe(5); // No increase
+    expect(second.alreadyAnswered).toBe(true);
   });
 });

@@ -43,7 +43,8 @@ describe('Keyword-only Adaption mock', () => {
   });
 
   it('works with blocked storage without pretending the ID was saved', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => { throw new Error('blocked'); });
+    vi.spyOn(window.localStorage, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
     expect(mockAdaption('after loop i is accessible')).toMatchObject({ confidence: 78, adaptationSignal: { studentId: null, source: 'mock' } });
   });
 
